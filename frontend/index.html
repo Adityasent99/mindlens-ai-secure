@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindLens AI Secure — Professional Wellness Tracker</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+    }
+    h1, h2, h3, .heading-font {
+      font-family: 'Outfit', sans-serif;
+    }
+    .security-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    .security-input {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: all 0.2s ease-in-out;
+    }
+    .security-input:focus {
+      background: rgba(30, 41, 59, 0.7);
+      border-color: rgba(99, 102, 241, 0.5);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-16 px-4 selection:bg-indigo-500 selection:text-white">
+  <main class="max-w-2xl mx-auto pt-10 md:pt-14 space-y-8">
+    
+    <!-- Header -->
+    <header class="text-center space-y-2 animate-fade-in">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
+        🛡️ Secure Observation Tool (V2.0)
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-100">
+        MindLens AI <span class="text-indigo-400">Secure</span>
+      </h1>
+      <p class="text-slate-400 text-sm md:text-base">Production-oriented student mental wellness tracker</p>
+    </header>
+
+    <!-- Safety Warning Banner (Global / Low Confidence) -->
+    <div id="safetyBanner" class="hidden security-card border-amber-500/30 bg-amber-950/20 p-5 rounded-2xl space-y-3 animate-fade-in">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl mt-0.5">⚠️</span>
+        <div class="space-y-2 text-amber-200 text-sm md:text-base leading-relaxed">
+          <p class="font-bold text-amber-400">Safety Notice & Low-Confidence Warning</p>
+          <p>Cannot confidently determine emotional state from this journal entry.</p>
+          <p>Please provide additional context.</p>
+          <p class="text-xs text-amber-300/80 border-t border-amber-500/20 pt-2 mt-2">
+            If you are experiencing ongoing emotional distress, please contact a qualified medical or mental health professional.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Check-In Form -->
+    <section class="security-card rounded-2xl p-6 md:p-8 space-y-6 animate-fade-in" style="animation-delay: 0.05s;">
+      <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+        <span>📝</span> Daily Check-In
+      </h2>
+      
+      <form id="checkInForm" class="space-y-4" onsubmit="return false;">
+        <!-- Mood Slider / Input -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label for="mood" class="font-medium text-slate-300 text-sm md:text-base">How are you feeling? (1–10)</label>
+            <span id="moodVal" class="text-sm font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">5</span>
+          </div>
+          <div class="flex gap-4 items-center">
+            <input 
+              type="number" 
+              id="mood" 
+              name="mood" 
+              min="1" 
+              max="10" 
+              value="5" 
+              class="security-input w-20 px-3 py-2 rounded-lg text-center font-bold text-lg text-indigo-300"
+              aria-label="Mood score between 1 and 10"
+              required
+            >
+            <span class="text-xs text-slate-500 italic">1 (Extreme distress) to 10 (Excellent mood)</span>
+          </div>
+        </div>
+
+        <!-- Journal Textarea -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label for="journal" class="font-medium text-slate-300 text-sm md:text-base">What's on your mind today?</label>
+            <span id="charCount" class="text-xs text-slate-500 font-mono">0/2000</span>
+          </div>
+          <textarea 
+            id="journal" 
+            name="journal" 
+            maxlength="2000" 
+            placeholder="Please write a detailed entry (at least 5 words long) about your study routine, exam pressure, or wellness state..." 
+            rows="5" 
+            class="security-input w-full p-4 rounded-xl text-slate-200 placeholder-slate-500 resize-none text-sm md:text-base"
+            required
+          ></textarea>
+          <div class="flex justify-between items-center">
+            <span id="wordCountWarning" class="text-xs text-rose-400 font-medium hidden">⚠️ Needs at least 5 words to analyze.</span>
+            <span class="text-xs text-slate-500 font-mono ml-auto" id="wordCount">0 words</span>
+          </div>
+        </div>
+
+        <!-- Error States -->
+        <div id="errorMsg" class="hidden security-card border-rose-500/30 bg-rose-950/20 p-4 rounded-xl text-rose-400 text-sm animate-fade-in"></div>
+        
+        <!-- Loading Spinner -->
+        <div id="loadingMsg" class="hidden flex items-center justify-center gap-3 py-2 text-indigo-300 text-sm font-medium">
+          <svg class="animate-spin h-5 w-5 text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Running secure analysis...
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          id="analyzeBtn" 
+          type="submit" 
+          aria-label="Analyze my journal" 
+          class="w-full py-3 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span>🛡️</span> Analyze Entry
+        </button>
+      </div>
+    </section>
+
+    <!-- Analysis Results Section -->
+    <section id="resultsSection" class="hidden security-card rounded-2xl p-6 md:p-8 space-y-6">
+      <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+        <span>📊</span> Analysis Results
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Emotion -->
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Emotion</span>
+          <span id="resEmotion" class="text-lg font-bold text-indigo-300">—</span>
+        </div>
+        <!-- Stress Trigger -->
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Stress Trigger</span>
+          <span id="resTrigger" class="text-lg font-bold text-slate-300">—</span>
+        </div>
+        <!-- Severity -->
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Severity Score</span>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="resSeverity" class="text-2xl font-extrabold text-white">—</span>
+            <span class="text-slate-500 text-sm">/ 10</span>
+            <span id="severityBadge" class="text-xs px-2.5 py-0.5 rounded-full font-medium ml-auto border"></span>
+          </div>
+        </div>
+        <!-- Burnout Risk -->
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Burnout Risk</span>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="resBurnout" class="text-xl font-bold text-white">—</span>
+            <span id="burnoutBadge" class="text-xs px-2.5 py-0.5 rounded-full font-medium ml-auto border"></span>
+          </div>
+        </div>
+        <!-- Confidence Score -->
+        <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 md:col-span-2">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Analysis Confidence Score</span>
+          <div class="flex items-center gap-4 mt-2">
+            <span id="resConfidence" class="text-3xl font-extrabold text-white">—</span>
+            <span class="text-slate-500 text-sm">/ 100</span>
+            <div class="flex-1 bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div id="confidenceBar" class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="confidenceBadge" class="text-xs px-2.5 py-0.5 rounded-full font-medium border"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Recommended Coping Strategy -->
+      <div class="p-4 rounded-xl bg-indigo-950/20 border border-indigo-500/20 space-y-1">
+        <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider block">Recommended Coping Action</span>
+        <p id="resRecommendation" class="text-slate-200 text-sm md:text-base leading-relaxed">—</p>
+      </div>
+    </section>
+
+    <!-- Pattern Insights Section -->
+    <section id="patternSection" class="hidden security-card rounded-2xl p-6 md:p-8 space-y-4">
+      <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+        <span>🔍</span> Pattern Insights
+      </h2>
+      <p id="resPattern" class="text-slate-300 text-sm md:text-base leading-relaxed bg-slate-900/30 p-4 rounded-xl border border-slate-800 italic">
+        —
+      </p>
+    </section>
+
+    <!-- Recent History Section -->
+    <section class="security-card rounded-2xl p-6 md:p-8 space-y-6 animate-fade-in" style="animation-delay: 0.1s;">
+      <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2">
+        <span>📅</span> Recent History
+      </h2>
+      <div class="overflow-x-auto w-full rounded-xl border border-slate-800">
+        <table id="historyTable" class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900 border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+              <th class="py-3.5 px-4">Date</th>
+              <th class="py-3.5 px-4 text-center">Mood</th>
+              <th class="py-3.5 px-4">Emotion</th>
+              <th class="py-3.5 px-4">Burnout Risk</th>
+              <th class="py-3.5 px-4 text-center">Confidence</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-sm text-slate-300">
+            <!-- Populated via Javascript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const moodInput = document.getElementById("mood");
+      const moodVal = document.getElementById("moodVal");
+      const journalInput = document.getElementById("journal");
+      const charCountSpan = document.getElementById("charCount");
+      const wordCountSpan = document.getElementById("wordCount");
+      const wordCountWarning = document.getElementById("wordCountWarning");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      const errorMsg = document.getElementById("errorMsg");
+      const loadingMsg = document.getElementById("loadingMsg");
+      const safetyBanner = document.getElementById("safetyBanner");
+      
+      const resultsSection = document.getElementById("resultsSection");
+      const patternSection = document.getElementById("patternSection");
+      
+      const resEmotion = document.getElementById("resEmotion");
+      const resTrigger = document.getElementById("resTrigger");
+      const resSeverity = document.getElementById("resSeverity");
+      const severityBadge = document.getElementById("severityBadge");
+      const resBurnout = document.getElementById("resBurnout");
+      const burnoutBadge = document.getElementById("burnoutBadge");
+      const resConfidence = document.getElementById("resConfidence");
+      const confidenceBar = document.getElementById("confidenceBar");
+      const confidenceBadge = document.getElementById("confidenceBadge");
+      const resRecommendation = document.getElementById("resRecommendation");
+      const resPattern = document.getElementById("resPattern");
+      const historyTableBody = document.querySelector("#historyTable tbody");
+
+      // Synchronize mood display value
+      moodInput.addEventListener("input", () => {
+        let val = parseInt(moodInput.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 10) val = 10;
+        moodVal.textContent = val;
+      });
+
+      // Character & word count checkers
+      journalInput.addEventListener("input", () => {
+        const text = journalInput.value;
+        const charLen = text.length;
+        charCountSpan.textContent = `${charLen}/2000`;
+
+        // Calculate word count
+        const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+        const wordLen = words.length;
+        wordCountSpan.textContent = `${wordLen} words`;
+
+        // Validation helper visibility
+        if (wordLen > 0 && wordLen < 5) {
+          wordCountWarning.classList.remove("hidden");
+        } else {
+          wordCountWarning.classList.add("hidden");
+        }
+      });
+
+      // Form submission
+      document.getElementById("checkInForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        analyze();
+      });
+
+      async function analyze() {
+        errorMsg.classList.add("hidden");
+        errorMsg.textContent = "";
+        safetyBanner.classList.add("hidden");
+
+        const mood = parseInt(moodInput.value, 10);
+        const journal = journalInput.value.trim();
+        const words = journal.split(/\s+/).filter(w => w.length > 0);
+
+        // Client-side validations
+        if (isNaN(mood) || mood < 1 || mood > 10) {
+          showError("Please enter a valid mood score between 1 and 10.");
+          return;
+        }
+
+        if (words.length < 5) {
+          showError("Please provide a more detailed journal entry (at least 5 words).");
+          return;
+        }
+
+        // Set loading state
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = "<span>⏳</span> Analyzing...";
+        loadingMsg.classList.remove("hidden");
+
+        try {
+          const response = await fetch("/analyze", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ mood, journal })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.detail || "An unexpected error occurred.");
+          }
+
+          // Populate results
+          resEmotion.textContent = capitalizeFirstLetter(data.emotion);
+          resTrigger.textContent = capitalizeFirstLetter(data.stress_trigger);
+          resSeverity.textContent = data.severity;
+          resBurnout.textContent = data.burnout_risk;
+          resConfidence.textContent = data.confidence_score;
+          resRecommendation.textContent = data.recommended_action;
+          resPattern.textContent = data.pattern_detected;
+
+          // Badges classes updating
+          updateSeverityBadge(data.severity);
+          updateBurnoutBadge(data.burnout_risk);
+          updateConfidenceBadge(data.confidence_score);
+
+          // Update confidence progress bar width
+          confidenceBar.style.width = `${data.confidence_score}%`;
+
+          // Low Confidence Policy implementation:
+          // If confidence score is < 40 OR emotion is "Uncertain" -> reveal warning banner
+          if (data.confidence_score < 40 || data.emotion === "Uncertain") {
+            safetyBanner.classList.remove("hidden");
+          }
+
+          // Reveal result cards with transition
+          resultsSection.classList.remove("hidden");
+          resultsSection.classList.add("animate-fade-in");
+          patternSection.classList.remove("hidden");
+          patternSection.classList.add("animate-fade-in");
+
+          // Reset input elements
+          journalInput.value = "";
+          charCountSpan.textContent = "0/2000";
+          wordCountSpan.textContent = "0 words";
+          moodInput.value = "5";
+          moodVal.textContent = "5";
+
+          // Reload history
+          await loadHistory();
+
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          analyzeBtn.disabled = false;
+          analyzeBtn.innerHTML = "<span>🛡️</span> Analyze Entry";
+          loadingMsg.classList.add("hidden");
+        }
+      }
+
+      async function loadHistory() {
+        try {
+          const response = await fetch("/history?limit=10");
+          if (!response.ok) {
+            throw new Error("Failed to load history.");
+          }
+          const entries = await response.json();
+
+          historyTableBody.innerHTML = "";
+
+          if (entries.length === 0) {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td colspan="5" class="py-8 text-center text-slate-500 italic">
+                No entries yet. Submit your first secure check-in above!
+              </td>
+            `;
+            historyTableBody.appendChild(row);
+            return;
+          }
+
+          entries.forEach(entry => {
+            const row = document.createElement("tr");
+            row.className = "hover:bg-slate-900/30 border-b border-slate-800 transition-colors";
+
+            // Format date
+            const dateObj = new Date(entry.created_at + "Z");
+            const dateStr = isNaN(dateObj.getTime()) 
+              ? entry.created_at.substring(0, 10)
+              : dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+            const emotionText = entry.emotion ? capitalizeFirstLetter(entry.emotion) : "Uncertain";
+            const burnoutText = entry.burnout_risk || "Unknown";
+            const confidence = entry.confidence_score !== null ? entry.confidence_score : "—";
+
+            // Burnout badge style
+            let riskColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+            if (burnoutText === "Medium") {
+              riskColor = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+            } else if (burnoutText === "High") {
+              riskColor = "bg-rose-500/10 text-rose-400 border-rose-500/20";
+            } else if (burnoutText === "Unknown") {
+              riskColor = "bg-slate-500/10 text-slate-400 border-slate-500/20";
+            }
+
+            // Confidence warning style in history table
+            let confidenceStyle = "text-indigo-400";
+            if (confidence !== "—" && confidence < 40) {
+              confidenceStyle = "text-amber-400 font-bold";
+            }
+
+            row.innerHTML = `
+              <td class="py-4 px-4 font-medium text-slate-300">${dateStr}</td>
+              <td class="py-4 px-4 text-center font-bold text-indigo-400">
+                <span class="bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded">${entry.mood}</span>
+              </td>
+              <td class="py-4 px-4 text-slate-300">${emotionText}</td>
+              <td class="py-4 px-4">
+                <span class="text-xs px-2.5 py-0.5 border rounded-full font-medium ${riskColor}">${burnoutText}</span>
+              </td>
+              <td class="py-4 px-4 text-center font-semibold ${confidenceStyle}">${confidence}%</td>
+            `;
+            historyTableBody.appendChild(row);
+          });
+        } catch (err) {
+          console.error("Error loading history:", err);
+        }
+      }
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.remove("hidden");
+      }
+
+      function capitalizeFirstLetter(string) {
+        if (!string) return "";
+        return string.charAt(0).toUpperCase() + string.slice(1);
+      }
+
+      function updateSeverityBadge(severity) {
+        severityBadge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium ml-auto border";
+        if (severity <= 3) {
+          severityBadge.classList.add("bg-emerald-500/10", "text-emerald-400", "border-emerald-500/20");
+          severityBadge.textContent = "Mild";
+        } else if (severity <= 7) {
+          severityBadge.classList.add("bg-amber-500/10", "text-amber-400", "border-amber-500/20");
+          severityBadge.textContent = "Moderate";
+        } else {
+          severityBadge.classList.add("bg-rose-500/10", "text-rose-400", "border-rose-500/20");
+          severityBadge.textContent = "Severe";
+        }
+      }
+
+      function updateBurnoutBadge(risk) {
+        burnoutBadge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium ml-auto border";
+        if (risk === "Low") {
+          burnoutBadge.classList.add("bg-emerald-500/10", "text-emerald-400", "border-emerald-500/20");
+          burnoutBadge.textContent = "Low Risk";
+        } else if (risk === "Medium") {
+          burnoutBadge.classList.add("bg-amber-500/10", "text-amber-400", "border-amber-500/20");
+          burnoutBadge.textContent = "Medium Risk";
+        } else if (risk === "High") {
+          burnoutBadge.classList.add("bg-rose-500/10", "text-rose-400", "border-rose-500/20");
+          burnoutBadge.textContent = "High Risk";
+        } else {
+          burnoutBadge.classList.add("bg-slate-500/10", "text-slate-400", "border-slate-500/20");
+          burnoutBadge.textContent = "Unknown Risk";
+        }
+      }
+
+      function updateConfidenceBadge(score) {
+        confidenceBadge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium border";
+        if (score < 40) {
+          confidenceBadge.classList.add("bg-rose-500/10", "text-rose-400", "border-rose-500/20");
+          confidenceBadge.textContent = "Low Confidence";
+        } else if (score < 75) {
+          confidenceBadge.classList.add("bg-amber-500/10", "text-amber-400", "border-amber-500/20");
+          confidenceBadge.textContent = "Moderate Confidence";
+        } else {
+          confidenceBadge.classList.add("bg-emerald-500/10", "text-emerald-400", "border-emerald-500/20");
+          confidenceBadge.textContent = "High Confidence";
+        }
+      }
+
+      // Initial history load
+      loadHistory();
+    });
+  </script>
+</body>
+</html>

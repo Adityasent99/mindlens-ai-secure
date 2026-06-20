@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: mindlens-ai-secure
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # set manually in Render dashboard
+      - key: DB_PATH
+        value: /opt/render/project/src/mindlens_secure.db
